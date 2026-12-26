@@ -8,34 +8,58 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="TV Remote">
 <style>
-  :root { color-scheme: dark; --bg: #0e1116; --key: #1f252e; --hover: #2b333f; --line: #2b333f; --text: #f2f4f7; --dim: #9aa3af; --hit: #4c74e6; }
+  :root { color-scheme: dark; --bg: #0e1116; --key: #1f252e; --hover: #2b333f; --line: #2b333f; --text: #f2f4f7; --dim: #9aa3af; --hit: #4c74e6; --edge: inset 0 1px 0 rgba(255,255,255,.07), 0 2px 6px rgba(0,0,0,.28); }
   * { box-sizing: border-box; }
-  body { margin: 0; min-height: 100vh; display: grid; place-items: start center; padding: 20px 16px calc(24px + env(safe-area-inset-bottom)); background: var(--bg); color: var(--text); font: 15px/1.3 -apple-system, system-ui, sans-serif; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: start center; padding: 20px 16px calc(24px + env(safe-area-inset-bottom)); background: radial-gradient(130% 60% at 50% 0, #1b2230, var(--bg) 75%) no-repeat var(--bg); color: var(--text); font: 15px/1.3 -apple-system, system-ui, sans-serif; }
   main { width: 100%; max-width: 340px; display: grid; gap: 18px; }
   header { display: grid; grid-template-columns: 52px 1fr 52px; align-items: center; }
-  #status { margin: 0; display: flex; align-items: center; justify-content: center; gap: 8px; color: var(--dim); text-align: center; }
+  #status { margin: 0; padding: 0 8px; display: flex; transition: color .15s; align-items: center; justify-content: center; gap: 8px; color: var(--dim); text-align: center; }
   #status::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: #e0a030; }
+  #status::before { transition: background .2s; }
   #status.on::before { background: #3ecf72; }
-  button { display: grid; place-items: center; align-content: center; gap: 3px; min-height: 62px; padding: 0; border: 0; border-radius: 20px; background: var(--key); color: inherit; font: inherit; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+  /* A moment's word on what you just pressed. */
+  #status.said { color: var(--text); }
+  #status.sent::before { animation: ping .5s ease-out; }
+  #status.bad { color: #ff9d95; animation: shake .3s; }
+  #status.bad::before { background: #ff6b60; }
+  @keyframes ping { from { box-shadow: 0 0 0 0 rgba(62,207,114,.7); } to { box-shadow: 0 0 0 11px rgba(62,207,114,0); } }
+  @keyframes shake { 25% { transform: translateX(-6px); } 50% { transform: translateX(5px); } 75% { transform: translateX(-3px); } }
+  button { display: grid; place-items: center; align-content: center; gap: 3px; min-height: 62px; padding: 0; border: 0; border-radius: 20px; background: var(--key); box-shadow: var(--edge); color: inherit; font: inherit; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; transition: transform .16s ease-out, background .22s ease-out, color .22s; -webkit-tap-highlight-color: transparent; }
   @media (hover: hover) { button:hover, summary:hover { background: var(--hover); } }
-  button:active, button.hit { background: var(--hit); }
+  /* Down at once, back up gently. */
+  button:active, button.hit { background: var(--hit); transform: scale(.94); transition-duration: 0s; }
   :focus-visible { outline: 2px solid #86a4ff; outline-offset: 2px; }
   svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
   small { font-size: 11px; color: var(--dim); }
   button:active small, button.hit small { color: inherit; }
   .round { width: 52px; min-height: 52px; border-radius: 50%; }
   .power { color: #ff8379; }
-  .pad { position: relative; width: 268px; height: 268px; margin: 0 auto; border-radius: 50%; background: var(--key); }
-  .pad button { position: absolute; background: none; min-height: 0; }
+  .pad { position: relative; width: 268px; height: 268px; margin: 0 auto; border-radius: 50%; background: linear-gradient(#262d38, #1a2029); box-shadow: var(--edge); }
+  .pad button { position: absolute; background: none; box-shadow: none; min-height: 0; }
   .pad .u, .pad .d { left: 74px; width: 120px; height: 78px; }
   .pad .l, .pad .r { top: 74px; width: 78px; height: 120px; }
   .pad .u { top: 0; } .pad .d { bottom: 0; } .pad .l { left: 0; } .pad .r { right: 0; }
   .pad .u, .pad .d, .pad .l, .pad .r { border-radius: 40px; }
-  .pad .ok { left: 82px; top: 82px; width: 104px; height: 104px; border-radius: 50%; background: var(--text); color: var(--bg); font-size: 19px; font-weight: 700; }
+  .pad .ok { left: 82px; top: 82px; width: 104px; height: 104px; border-radius: 50%; background: var(--text); color: var(--bg); font-size: 19px; font-weight: 700; box-shadow: 0 3px 12px rgba(0,0,0,.4); }
   .pad button:active, .pad button.hit { background: var(--hit); color: var(--text); }
+  .pad .ok:active, .pad .ok.hit { box-shadow: 0 0 0 7px rgba(76,116,230,.28); }
+  /* Opens TV Home. Faint, in the empty corner beside the round pad. */
+  .pad #tvhome { right: -14px; bottom: -8px; width: 44px; height: 44px; border-radius: 50%; color: var(--dim); opacity: .35; }
+  .pad #tvhome:active, .pad #tvhome.hit, .pad #tvhome:focus-visible, .pad #tvhome.opening, .pad #tvhome.opened { color: var(--text); opacity: 1; }
+  .pad #tvhome.opened { color: #3ecf72; }
+  #tvhome.opening::after { content: ""; position: absolute; inset: 0; border: 2px solid rgba(255,255,255,.18); border-top-color: var(--text); border-radius: 50%; animation: turn .8s linear infinite; }
+  @keyframes turn { to { transform: rotate(360deg); } }
+  #tvhome svg { width: 20px; height: 20px; }
   .row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  /* Volume reads as one control. */
+  .row.joined { gap: 2px; }
+  .row.joined button { border-radius: 7px; }
+  .row.joined button:first-child { border-radius: 20px 7px 7px 20px; }
+  .row.joined button:last-child { border-radius: 7px 20px 20px 7px; }
   .row.four { grid-template-columns: repeat(4, 1fr); }
-  details { border: 1px solid var(--line); border-radius: 20px; }
+  details { border: 1px solid var(--line); border-radius: 20px; background: rgba(255,255,255,.02); }
+  details[open] .inside { animation: drop .2s ease-out; }
+  @keyframes drop { from { opacity: 0; transform: translateY(-6px); } }
   details + details { margin-top: 10px; }
   summary { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 19px; cursor: pointer; list-style: none; user-select: none; -webkit-user-select: none; }
   summary::-webkit-details-marker { display: none; }
@@ -65,6 +89,7 @@
   #progress div { width: 0; height: 100%; border-radius: 3px; background: var(--hit); transition: width .2s; }
   .hint { margin: 0; color: var(--dim); font-size: 12px; text-align: center; }
   @media (hover: none) { .hint { display: none; } }
+  @media (prefers-reduced-motion: reduce) { #status.bad, #status.sent::before, details[open] .inside { animation: none; } button:active, button.hit { transform: none; } }
 </style>
 </head>
 <body>
@@ -81,6 +106,7 @@
     <button class="ok" data-key="KEY_ENTER" data-hold>OK</button>
     <button data-key="KEY_RIGHT" data-repeat class="r" aria-label="Right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
     <button data-key="KEY_DOWN" data-repeat class="d" aria-label="Down"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+    <button id="tvhome" aria-label="Open TV Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button>
   </div>
 
   <div class="row">
@@ -88,7 +114,7 @@
     <button data-key="KEY_HOME" aria-label="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 11 8-7 8 7"/><path d="M6 10v9h12v-9"/></svg><small>Home</small></button>
     <button id="apps" aria-label="Apps"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg><small>Apps</small></button>
   </div>
-  <div class="row">
+  <div class="row joined">
     <button data-key="KEY_VOLDOWN" data-repeat aria-label="Volume down"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9v6h3.5L13 19V5L8.5 9z"/><path d="M16.5 12h5"/></svg></button>
     <button data-key="KEY_MUTE" aria-label="Mute"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9v6h3.5L13 19V5L8.5 9z"/><path d="m17 9.5 5 5M22 9.5l-5 5"/></svg></button>
     <button data-key="KEY_VOLUP" data-repeat aria-label="Volume up"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9v6h3.5L13 19V5L8.5 9z"/><path d="M16.5 12h5M19 9.5v5"/></svg></button>
@@ -107,7 +133,7 @@
     </details>
     <details id="typing">
       <summary><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01M11 10h.01M15 10h.01M8 14h8"/></svg>Type on the TV<svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
-      <div class="inside"><form id="typer"><input id="text" placeholder="Search or text" aria-label="Text to send" autocomplete="off"><button aria-label="Send"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></button></form></div>
+      <div class="inside"><form id="typer"><input id="text" placeholder="Search or text" aria-label="Text to send" autocomplete="off"><button aria-label="Send text"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></button></form></div>
     </details>
     <details id="more">
       <summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>More<svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
@@ -171,7 +197,35 @@ function hideLoader() {
   loaderTimer = 0;
   $("loader").hidden = true;
 }
-function show(text, on = false) { $("status").textContent = text; $("status").classList.toggle("on", on); }
+let standing = ["Connecting…", false], sayTimer; // what the status line goes back to
+function show(text, on = false) {
+  standing = [text, on];
+  clearTimeout(sayTimer);
+  $("status").textContent = text;
+  $("status").className = on ? "on" : "";
+}
+// Says what just happened in the status line for a moment.
+function say(text, bad = false, ms = 1100) {
+  const status = $("status");
+  clearTimeout(sayTimer);
+  status.className = "";
+  status.offsetWidth; // so the animation starts over
+  status.textContent = text;
+  status.className = bad ? "said bad" : "said on sent";
+  sayTimer = setTimeout(() => show(...standing), ms);
+}
+function missed() { say(standing[1] ? "The TV isn’t answering" : "Not connected to the TV yet", true, 1800); }
+// Lights a button up for long enough to see, however quick the tap. Also a tick, on phones that
+// let a website do that (iPhones don't).
+function flash(button) {
+  button.classList.add("hit");
+  button.since = Date.now();
+  if (navigator.vibrate) navigator.vibrate(8);
+}
+function unflash(button) {
+  clearTimeout(button.fade);
+  button.fade = setTimeout(() => button.classList.remove("hit"), Math.max(0, 130 - (Date.now() - button.since)));
+}
 
 // The TV only offers an unsecured connection, which browsers refuse from an https page, and
 // Chrome refuses from any website. Safari (and every iPhone browser) allows it over http.
@@ -323,9 +377,10 @@ const press = (key, how = "Click") => command({ Cmd: how, DataOfCmd: key, Option
 let down = "", downTimer;
 function hold(key) {
   letGo();
-  if (!press(key, "Press")) return;
+  if (!press(key, "Press")) return false;
   down = key;
   downTimer = setTimeout(letGo, 8000);
+  return true;
 }
 function letGo() {
   clearTimeout(downTimer);
@@ -333,23 +388,66 @@ function letGo() {
   down = "";
 }
 
-$("apps").addEventListener("click", () => command({ event: "ed.apps.launch", to: "host",
-  data: { action_type: "NATIVE_LAUNCH", appId: "org.volt.apps" } }, "ms.channel.emit"));
+const launch = appId => command({ event: "ed.apps.launch", to: "host",
+  data: { action_type: "NATIVE_LAUNCH", appId } }, "ms.channel.emit");
+const tap = (button, act) => button.addEventListener("click", () => { flash(button); unflash(button); act(); });
+tap($("apps"), () => launch("org.volt.apps") ? say("Apps") : missed());
+
+// The TV says yes to opening anything, even an app it doesn't have, so this looks whether TV
+// Home really came up.
+const TV_HOME = "TvHomeApp1.TVHome";
+async function tvHomeState() {
+  const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 2000);
+  try {
+    const answer = await fetch(`http://${host}:8001/api/v2/applications/${TV_HOME}`, { signal: stop.signal });
+    return answer.status === 404 ? "missing" : (await answer.json()).visible ? "open" : "closed";
+  } catch { return "unknown"; } finally { clearTimeout(timer); }
+}
+let opening = false;
+tap($("tvhome"), async () => {
+  if (opening) return;
+  if (!launch(TV_HOME)) { missed(); return; }
+  opening = true;
+  $("tvhome").classList.add("opening");
+  say("Opening TV Home…", false, 15000);
+  let state = "";
+  for (const until = Date.now() + 10000; Date.now() < until;) {
+    await new Promise(done => setTimeout(done, 600));
+    state = await tvHomeState();
+    if (state === "open" || state === "missing") break;
+  }
+  opening = false;
+  $("tvhome").classList.remove("opening");
+  if (state !== "open") { say(state === "missing" ? "TV Home isn’t on this TV" : "TV Home didn’t open", true, 2500); return; }
+  say("TV Home is open", false, 1800);
+  $("tvhome").classList.add("opened");
+  setTimeout(() => $("tvhome").classList.remove("opened"), 1800);
+});
 
 let holdTimer;
-const release = () => { clearTimeout(holdTimer); clearInterval(holdTimer); letGo(); };
+let lit = null; // the button under your finger
+const release = () => { clearTimeout(holdTimer); clearInterval(holdTimer); letGo(); if (lit) unflash(lit); lit = null; };
+// What the status line says for each button. The arrows and OK show on the TV, so they say nothing.
+function sent(button, ok) {
+  if (!ok) missed();
+  else if (!button.closest(".pad")) say(button.getAttribute("aria-label") || button.textContent);
+}
 document.querySelectorAll("[data-key]").forEach(button => {
   const key = button.dataset.key;
   button.addEventListener("pointerdown", e => {
     if (e.button) return;
     release();
-    if ("hold" in button.dataset) { hold(key); return; }
-    press(key);
+    lit = button;
+    flash(button);
+    if ("hold" in button.dataset) { sent(button, hold(key)); return; }
+    const ok = press(key);
+    sent(button, ok);
+    if (!ok) return;
     if ("repeat" in button.dataset)
       holdTimer = setTimeout(() => { holdTimer = setInterval(() => press(key), 180); }, 450);
   });
   button.addEventListener("mousedown", e => e.preventDefault()); // keep keyboard focus on the page
-  button.addEventListener("click", e => { if (e.detail === 0) press(key); }); // Tab + Enter
+  button.addEventListener("click", e => { if (e.detail === 0) { flash(button); unflash(button); sent(button, press(key)); } }); // Tab + Enter
   button.addEventListener("pointerleave", release);
   button.addEventListener("contextmenu", e => e.preventDefault());
 });
@@ -365,10 +463,10 @@ window.addEventListener("keydown", e => {
   const key = /^[0-9]$/.test(e.key) ? `KEY_${e.key}` : KEYS[e.key];
   if (!key) return;
   e.preventDefault();
-  if (key === "KEY_ENTER") { if (!e.repeat) hold(key); } else press(key);
   const button = document.querySelector(`[data-key="${key}"]`);
-  button.classList.add("hit");
-  setTimeout(() => button.classList.remove("hit"), 120);
+  flash(button);
+  unflash(button);
+  if (key !== "KEY_ENTER") sent(button, press(key)); else if (!e.repeat) sent(button, hold(key));
 });
 
 window.addEventListener("keyup", e => { if (e.key === "Enter") letGo(); });
@@ -385,8 +483,10 @@ document.querySelectorAll("details").forEach(d => {
 $("typer").addEventListener("submit", e => {
   e.preventDefault();
   const bytes = new TextEncoder().encode($("text").value);
-  if (bytes.length && command({ Cmd: btoa(String.fromCharCode(...bytes)), DataOfCmd: "base64", TypeOfRemote: "SendInputString" }))
-    $("text").value = "";
+  if (!bytes.length) return;
+  if (!command({ Cmd: btoa(String.fromCharCode(...bytes)), DataOfCmd: "base64", TypeOfRemote: "SendInputString" })) { missed(); return; }
+  $("text").value = "";
+  say("Text sent");
 });
 $("find").addEventListener("click", () => { closed = false; search(true); });
 $("again").addEventListener("click", () => search(true));
