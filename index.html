@@ -49,16 +49,14 @@
   .pad .u { top: 0; } .pad .d { bottom: 0; } .pad .l { left: 0; } .pad .r { right: 0; }
   .pad > .ok { left: 85px; top: 85px; width: 110px; height: 110px; border-radius: 50%; background: var(--raised); box-shadow: var(--edge), 0 2px 14px rgba(0,0,0,.35); color: var(--text); font-size: 20px; font-weight: 600; }
   .pad > .ok:active, .pad > .ok.hit { background: #545458; box-shadow: var(--edge), 0 1px 6px rgba(0,0,0,.35); }
-  /* Opens TV Home. Faint, in the empty corner beside the round pad. */
-  .pad > #tvhome { right: -16px; bottom: -8px; width: 44px; height: 44px; color: var(--dim); opacity: .4; }
-  #tvhome svg { width: 18px; height: 18px; fill: currentColor; }
-  .pad > #tvhome:active, .pad > #tvhome.hit, .pad > #tvhome:focus-visible, .pad > #tvhome.opening, .pad > #tvhome.opened { color: var(--text); opacity: 1; }
-  .pad > #tvhome.opened { color: var(--green); }
-  #tvhome.opening::after { content: ""; position: absolute; inset: 3px; border: 2px solid rgba(255,255,255,.18); border-top-color: var(--text); border-radius: 50%; animation: turn .8s linear infinite; }
+  /* Opens TV Home: a ring while it does, green once it has. */
+  #tvhome path { fill: currentColor; }
+  #tvhome.opened { color: var(--green); }
+  #tvhome.opening svg { opacity: 0; }
+  #tvhome.opening::after { content: ""; position: absolute; left: calc(50% - 12px); top: 11px; width: 24px; height: 24px; border: 2.5px solid rgba(255,255,255,.2); border-top-color: var(--text); border-radius: 50%; animation: turn .8s linear infinite; }
   @keyframes turn { to { transform: rotate(360deg); } }
 
   .row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-  .row.two { grid-template-columns: repeat(2, 1fr); }
   .row.four { grid-template-columns: repeat(4, 1fr); }
   .row.glass { gap: 0; border-radius: 32px; }
   .row.glass button { min-height: 64px; border-radius: 32px; }
@@ -127,11 +125,11 @@
     <button class="ok" data-key="KEY_ENTER" data-hold>OK</button>
     <button data-key="KEY_RIGHT" data-repeat class="r" aria-label="Right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
     <button data-key="KEY_DOWN" data-repeat class="d" aria-label="Down"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
-    <button id="tvhome" aria-label="Open TV Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button>
   </div>
 
-  <div class="row two">
+  <div class="row">
     <button data-key="KEY_RETURN" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7 4 12l5 5"/><path d="M4 12h11a5 5 0 0 1 0 10h-2" transform="translate(0 -2)"/></svg><small>Back</small></button>
+    <button data-key="KEY_HOME" aria-label="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 11 8-7 8 7"/><path d="M6 10v9h12v-9"/></svg><small>Home</small></button>
     <button id="apps" aria-label="Apps"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg><small>Apps</small></button>
   </div>
   <div class="row" id="volume">
@@ -157,7 +155,7 @@
     </details>
     <details id="more">
       <summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>More<svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
-      <div class="inside"><div class="row four" style="margin-bottom:12px"><button data-key="KEY_HOME" aria-label="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 11 8-7 8 7"/><path d="M6 10v9h12v-9"/></svg><small>Home</small></button><button data-key="KEY_MENU" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><small>Settings</small></button><button data-key="KEY_EXIT" aria-label="Exit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg><small>Exit</small></button><button id="find" aria-label="Find TV"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg><small>Find TV</small></button></div><form id="addr"><input id="host" aria-label="TV address" placeholder="TV address, like 192.168.1.50" inputmode="decimal" autocomplete="off"><button aria-label="Connect"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8"/></svg></button></form></div>
+      <div class="inside"><div class="row four" style="margin-bottom:12px"><button id="tvhome" aria-label="Open TV Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><small>TV Home</small></button><button data-key="KEY_MENU" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><small>Settings</small></button><button data-key="KEY_EXIT" aria-label="Exit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg><small>Exit</small></button><button id="find" aria-label="Find TV"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg><small>Find TV</small></button></div><form id="addr"><input id="host" aria-label="TV address" placeholder="TV address, like 192.168.1.50" inputmode="decimal" autocomplete="off"><button aria-label="Connect"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8"/></svg></button></form></div>
     </details>
   </div>
   <p class="hint">Keys: arrows, Enter, Backspace for back, H for home, + and − for volume, 0–9</p>
@@ -496,7 +494,7 @@ class Glass {
     light.className = "light";
     this.light = light.appendChild(document.createElement("i"));
     box.prepend(light);
-    box.querySelectorAll(":scope > button").forEach(b => { if (b.id !== "tvhome") b.glass = this; });
+    box.querySelectorAll(":scope > button").forEach(b => { b.glass = this; });
   }
   press(button, on) {
     this.pressed = on ? button : this.pressed === button ? null : this.pressed;
@@ -586,7 +584,7 @@ let drag = null;
 function draggable(glass, o) {
   glass.box.addEventListener("pointerdown", e => {
     const button = e.target.closest("button");
-    if (e.button || drag || (button && button.id === "tvhome") || !o.takes(glass.point(e), button)) return;
+    if (e.button || drag || !o.takes(glass.point(e), button)) return;
     release();
     drag = { id: e.pointerId, glass, o, button, from: glass.point(e), going: false, holding: false };
     glass.held = null;
