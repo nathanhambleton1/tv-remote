@@ -78,7 +78,7 @@
   <div class="pad">
     <button data-key="KEY_UP" data-repeat class="u" aria-label="Up"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button>
     <button data-key="KEY_LEFT" data-repeat class="l" aria-label="Left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>
-    <button class="ok" data-key="KEY_ENTER">OK</button>
+    <button class="ok" data-key="KEY_ENTER" data-hold>OK</button>
     <button data-key="KEY_RIGHT" data-repeat class="r" aria-label="Right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
     <button data-key="KEY_DOWN" data-repeat class="d" aria-label="Down"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
   </div>
@@ -316,18 +316,34 @@ function command(params, method = "ms.remote.control") {
   socket.send(JSON.stringify({ method, params }));
   return true;
 }
-const press = key => command({ Cmd: "Click", DataOfCmd: key, Option: "false", TypeOfRemote: "SendRemoteKey" });
+const press = (key, how = "Click") => command({ Cmd: how, DataOfCmd: key, Option: "false", TypeOfRemote: "SendRemoteKey" });
+
+// OK goes down and up with your finger, so holding it is a long press on the TV (its menus use
+// that). Always let go again, whatever happens: a button left down keeps acting on the TV.
+let down = "", downTimer;
+function hold(key) {
+  letGo();
+  if (!press(key, "Press")) return;
+  down = key;
+  downTimer = setTimeout(letGo, 8000);
+}
+function letGo() {
+  clearTimeout(downTimer);
+  if (down) press(down, "Release");
+  down = "";
+}
 
 $("apps").addEventListener("click", () => command({ event: "ed.apps.launch", to: "host",
   data: { action_type: "NATIVE_LAUNCH", appId: "org.volt.apps" } }, "ms.channel.emit"));
 
 let holdTimer;
-const release = () => { clearTimeout(holdTimer); clearInterval(holdTimer); };
+const release = () => { clearTimeout(holdTimer); clearInterval(holdTimer); letGo(); };
 document.querySelectorAll("[data-key]").forEach(button => {
   const key = button.dataset.key;
   button.addEventListener("pointerdown", e => {
     if (e.button) return;
     release();
+    if ("hold" in button.dataset) { hold(key); return; }
     press(key);
     if ("repeat" in button.dataset)
       holdTimer = setTimeout(() => { holdTimer = setInterval(() => press(key), 180); }, 450);
@@ -337,7 +353,8 @@ document.querySelectorAll("[data-key]").forEach(button => {
   button.addEventListener("pointerleave", release);
   button.addEventListener("contextmenu", e => e.preventDefault());
 });
-["pointerup", "pointercancel", "blur"].forEach(type => window.addEventListener(type, release));
+["pointerup", "pointercancel", "blur", "pagehide"].forEach(type => window.addEventListener(type, release));
+document.addEventListener("visibilitychange", release);
 
 const KEYS = { ArrowUp: "KEY_UP", ArrowDown: "KEY_DOWN", ArrowLeft: "KEY_LEFT", ArrowRight: "KEY_RIGHT",
   Enter: "KEY_ENTER", Backspace: "KEY_RETURN", Escape: "KEY_EXIT", h: "KEY_HOME", H: "KEY_HOME",
@@ -348,11 +365,13 @@ window.addEventListener("keydown", e => {
   const key = /^[0-9]$/.test(e.key) ? `KEY_${e.key}` : KEYS[e.key];
   if (!key) return;
   e.preventDefault();
-  press(key);
+  if (key === "KEY_ENTER") { if (!e.repeat) hold(key); } else press(key);
   const button = document.querySelector(`[data-key="${key}"]`);
   button.classList.add("hit");
   setTimeout(() => button.classList.remove("hit"), 120);
 });
+
+window.addEventListener("keyup", e => { if (e.key === "Enter") letGo(); });
 
 // Sections stay the way you left them.
 document.querySelectorAll("details").forEach(d => {
