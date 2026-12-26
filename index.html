@@ -5,91 +5,112 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Samsung TV Remote</title>
 <meta name="robots" content="noindex">
+<meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="TV Remote">
 <style>
-  :root { color-scheme: dark; --bg: #0e1116; --key: #1f252e; --hover: #2b333f; --line: #2b333f; --text: #f2f4f7; --dim: #9aa3af; --hit: #4c74e6; --edge: inset 0 1px 0 rgba(255,255,255,.07), 0 2px 6px rgba(0,0,0,.28); }
+  /* After Apple's own remote: neutral fills on black, no outlines, one light that follows your finger. */
+  :root { color-scheme: dark; --bg: #000; --fill: #1c1c1e; --raised: #2c2c2e; --text: #fff; --dim: rgba(235,235,245,.6); --line: rgba(84,84,88,.5); --red: #ff453a; --green: #30d158; --blue: #0a84ff;
+    --light: rgba(255,255,255,.17); --edge: inset 0 .5px 0 rgba(255,255,255,.13); }
   * { box-sizing: border-box; }
-  body { margin: 0; min-height: 100vh; display: grid; place-items: start center; padding: 20px 16px calc(24px + env(safe-area-inset-bottom)); background: radial-gradient(130% 60% at 50% 0, #1b2230, var(--bg) 75%) no-repeat var(--bg); color: var(--text); font: 15px/1.3 -apple-system, system-ui, sans-serif; }
-  main { width: 100%; max-width: 340px; display: grid; gap: 18px; }
-  header { display: grid; grid-template-columns: 52px 1fr 52px; align-items: center; }
-  #status { margin: 0; padding: 0 8px; display: flex; transition: color .15s; align-items: center; justify-content: center; gap: 8px; color: var(--dim); text-align: center; }
-  #status::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: #e0a030; }
-  #status::before { transition: background .2s; }
-  #status.on::before { background: #3ecf72; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: start center; padding: calc(14px + env(safe-area-inset-top)) 20px calc(28px + env(safe-area-inset-bottom)); background: var(--bg); color: var(--text); font: 17px/1.3 -apple-system, "SF Pro Text", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  main { width: 100%; max-width: 340px; display: grid; gap: 14px; }
+  header { display: grid; grid-template-columns: 50px 1fr 50px; align-items: center; }
+  #status { margin: 0; padding: 0 8px; display: flex; align-items: center; justify-content: center; gap: 7px; color: var(--dim); font-size: 15px; font-weight: 500; text-align: center; transition: color .2s; }
+  #status::before { content: ""; flex: none; width: 7px; height: 7px; border-radius: 50%; background: #ff9f0a; transition: background .2s; }
+  #status.on::before { background: var(--green); }
   /* A moment's word on what you just pressed. */
   #status.said { color: var(--text); }
-  #status.sent::before { animation: ping .5s ease-out; }
-  #status.bad { color: #ff9d95; animation: shake .3s; }
-  #status.bad::before { background: #ff6b60; }
-  @keyframes ping { from { box-shadow: 0 0 0 0 rgba(62,207,114,.7); } to { box-shadow: 0 0 0 11px rgba(62,207,114,0); } }
-  @keyframes shake { 25% { transform: translateX(-6px); } 50% { transform: translateX(5px); } 75% { transform: translateX(-3px); } }
-  button { display: grid; place-items: center; align-content: center; gap: 3px; min-height: 62px; padding: 0; border: 0; border-radius: 20px; background: var(--key); box-shadow: var(--edge); color: inherit; font: inherit; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; transition: transform .16s ease-out, background .22s ease-out, color .22s; -webkit-tap-highlight-color: transparent; }
-  @media (hover: hover) { button:hover, summary:hover { background: var(--hover); } }
-  /* Down at once, back up gently. */
-  button:active, button.hit { background: var(--hit); transform: scale(.94); transition-duration: 0s; }
-  :focus-visible { outline: 2px solid #86a4ff; outline-offset: 2px; }
-  svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
-  small { font-size: 11px; color: var(--dim); }
-  button:active small, button.hit small { color: inherit; }
-  .round { width: 52px; min-height: 52px; border-radius: 50%; }
-  .power { color: #ff8379; }
-  .pad { position: relative; width: 268px; height: 268px; margin: 0 auto; border-radius: 50%; background: linear-gradient(#262d38, #1a2029); box-shadow: var(--edge); }
-  .pad button { position: absolute; background: none; box-shadow: none; min-height: 0; }
-  .pad .u, .pad .d { left: 74px; width: 120px; height: 78px; }
-  .pad .l, .pad .r { top: 74px; width: 78px; height: 120px; }
+  #status.bad { color: var(--red); animation: shake .3s; }
+  #status.bad::before { background: var(--red); }
+  @keyframes shake { 25% { transform: translateX(-5px); } 50% { transform: translateX(4px); } 75% { transform: translateX(-2px); } }
+  button { position: relative; display: grid; place-items: center; align-content: center; gap: 3px; min-height: 60px; padding: 0; border: 0; border-radius: 30px; background: var(--fill); color: inherit; font: inherit; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; transition: transform .35s cubic-bezier(.2,1.3,.4,1), background .3s; }
+  button:active, button.hit { background: #48484a; transform: scale(.95); transition-duration: .06s; }
+  :focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+  svg { width: 25px; height: 25px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+  small { font-size: 11px; font-weight: 500; color: var(--dim); }
+  .round { width: 50px; min-height: 50px; border-radius: 50%; box-shadow: var(--edge); }
+  .round svg { width: 23px; height: 23px; }
+  .power { color: var(--red); }
+
+  /* Controls that hold their shape: the whole thing leans or stretches a little with a drag
+     (class Glass, below) and the light inside goes where your finger is. */
+  .glass { position: relative; background: var(--fill); box-shadow: var(--edge); will-change: transform; }
+  .glass > button, .glass > button:active, .glass > button.hit { background: none; box-shadow: none; }
+  .glass > button { z-index: 1; }
+  .light { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; pointer-events: none; }
+  .light i { position: absolute; left: 0; top: 0; opacity: 0; will-change: transform, opacity; }
+  .pad { width: 280px; height: 280px; margin: 10px auto 8px; border-radius: 50%; touch-action: none; }
+  .pad .light i { width: 260px; height: 260px; margin: -130px 0 0 -130px; border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,.26), rgba(255,255,255,.1) 38%, rgba(255,255,255,0) 70%); }
+  .pad > button { position: absolute; min-height: 0; color: var(--dim); touch-action: none; }
+  .pad > button.hit { color: var(--text); }
+  .pad .u, .pad .d { left: 80px; width: 120px; height: 82px; }
+  .pad .l, .pad .r { top: 80px; width: 82px; height: 120px; }
   .pad .u { top: 0; } .pad .d { bottom: 0; } .pad .l { left: 0; } .pad .r { right: 0; }
-  .pad .u, .pad .d, .pad .l, .pad .r { border-radius: 40px; }
-  .pad .ok { left: 82px; top: 82px; width: 104px; height: 104px; border-radius: 50%; background: var(--text); color: var(--bg); font-size: 19px; font-weight: 700; box-shadow: 0 3px 12px rgba(0,0,0,.4); }
-  .pad button:active, .pad button.hit { background: var(--hit); color: var(--text); }
-  .pad .ok:active, .pad .ok.hit { box-shadow: 0 0 0 7px rgba(76,116,230,.28); }
+  .pad > .ok { left: 85px; top: 85px; width: 110px; height: 110px; border-radius: 50%; background: var(--raised); box-shadow: var(--edge), 0 2px 14px rgba(0,0,0,.35); color: var(--text); font-size: 20px; font-weight: 600; }
+  .pad > .ok:active, .pad > .ok.hit { background: #545458; box-shadow: var(--edge), 0 1px 6px rgba(0,0,0,.35); }
   /* Opens TV Home. Faint, in the empty corner beside the round pad. */
-  .pad #tvhome { right: -14px; bottom: -8px; width: 44px; height: 44px; border-radius: 50%; color: var(--dim); opacity: .35; }
-  .pad #tvhome:active, .pad #tvhome.hit, .pad #tvhome:focus-visible, .pad #tvhome.opening, .pad #tvhome.opened { color: var(--text); opacity: 1; }
-  .pad #tvhome.opened { color: #3ecf72; }
-  #tvhome.opening::after { content: ""; position: absolute; inset: 0; border: 2px solid rgba(255,255,255,.18); border-top-color: var(--text); border-radius: 50%; animation: turn .8s linear infinite; }
+  .pad > #tvhome { right: -16px; bottom: -8px; width: 44px; height: 44px; color: var(--dim); opacity: .4; }
+  #tvhome svg { width: 18px; height: 18px; fill: currentColor; }
+  .pad > #tvhome:active, .pad > #tvhome.hit, .pad > #tvhome:focus-visible, .pad > #tvhome.opening, .pad > #tvhome.opened { color: var(--text); opacity: 1; }
+  .pad > #tvhome.opened { color: var(--green); }
+  #tvhome.opening::after { content: ""; position: absolute; inset: 3px; border: 2px solid rgba(255,255,255,.18); border-top-color: var(--text); border-radius: 50%; animation: turn .8s linear infinite; }
   @keyframes turn { to { transform: rotate(360deg); } }
-  #tvhome svg { width: 20px; height: 20px; }
+
   .row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-  /* Volume reads as one control. */
-  .row.joined { gap: 2px; }
-  .row.joined button { border-radius: 7px; }
-  .row.joined button:first-child { border-radius: 20px 7px 7px 20px; }
-  .row.joined button:last-child { border-radius: 7px 20px 20px 7px; }
+  .row.two { grid-template-columns: repeat(2, 1fr); }
   .row.four { grid-template-columns: repeat(4, 1fr); }
-  details { border: 1px solid var(--line); border-radius: 20px; background: rgba(255,255,255,.02); }
-  details[open] .inside { animation: drop .2s ease-out; }
-  @keyframes drop { from { opacity: 0; transform: translateY(-6px); } }
-  details + details { margin-top: 10px; }
-  summary { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 19px; cursor: pointer; list-style: none; user-select: none; -webkit-user-select: none; }
+  .row.glass { gap: 0; border-radius: 32px; }
+  .row.glass button { min-height: 64px; border-radius: 32px; }
+  .row.glass svg { width: 28px; height: 28px; }
+  .row.glass .light i { border-radius: 27px; background: var(--light); }
+  #volume { touch-action: none; }
+  #volume button { touch-action: none; }
+  #playback { touch-action: pan-y; }
+  #playback path, #volume path:first-child { fill: currentColor; }
+  #playback [data-key="KEY_PAUSE"] path { stroke-width: 4.4; }
+
+  /* One list, like Settings. */
+  .list { margin-top: 6px; border-radius: 26px; background: var(--fill); box-shadow: var(--edge); overflow: hidden; }
+  details + details { border-top: .5px solid var(--line); }
+  summary { display: flex; align-items: center; gap: 13px; min-height: 52px; padding: 0 18px; cursor: pointer; list-style: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+  summary:active { background: var(--raised); }
   summary::-webkit-details-marker { display: none; }
-  summary svg { width: 22px; height: 22px; color: var(--dim); }
-  summary .chevron { margin-left: auto; transition: transform .15s; }
+  summary svg { width: 21px; height: 21px; color: var(--dim); }
+  summary .chevron { width: 17px; height: 17px; margin-left: auto; stroke-width: 2.6; opacity: .55; transition: transform .25s; }
   details[open] .chevron { transform: rotate(180deg); }
-  .inside { padding: 4px 14px 14px; }
-  #digits button { min-height: 52px; font-size: 20px; }
+  .inside { padding: 4px 14px 16px; }
+  details[open] .inside { animation: drop .25s ease-out; }
+  @keyframes drop { from { opacity: 0; transform: translateY(-6px); } }
+  .inside button { background: var(--raised); border-radius: 18px; }
+  .inside button:active, .inside button.hit { background: #636366; }
+  .inside .row { gap: 8px; }
+  #digits button { min-height: 52px; font-size: 22px; font-weight: 500; }
   form { display: flex; gap: 8px; }
-  input { flex: 1; min-width: 0; height: 48px; padding: 0 14px; border: 1px solid var(--line); border-radius: 16px; background: var(--key); color: inherit; font: inherit; font-size: 16px; }
-  form button { width: 52px; min-height: 48px; border-radius: 16px; }
-  #loader { position: fixed; inset: 0; z-index: 1; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 24px; background: var(--bg); text-align: center; }
+  input { flex: 1; min-width: 0; height: 46px; padding: 0 16px; border: 0; border-radius: 23px; background: var(--raised); color: inherit; font: inherit; outline-offset: -3px; }
+  input::placeholder { color: rgba(235,235,245,.35); }
+  form button { width: 46px; min-height: 46px; }
+  .inside form button { border-radius: 23px; background: var(--blue); }
+
+  #loader { position: fixed; inset: 0; z-index: 2; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 24px; background: var(--bg); text-align: center; }
   #loader[hidden] { display: none; }
-  #loader h1 { margin: 6px 0 0; font-size: 22px; }
-  #loader p { margin: 0; max-width: 290px; color: var(--dim); }
-  #loader button { width: 250px; min-height: 48px; border-radius: 16px; }
+  #loader h1 { margin: 6px 0 0; font-size: 22px; font-weight: 600; }
+  #loader p { margin: 0; max-width: 290px; color: var(--dim); font-size: 15px; }
+  #loader button { width: 260px; min-height: 50px; border-radius: 25px; font-weight: 500; }
   #found, #choices { display: grid; gap: 10px; }
   #found:empty, #choices[hidden] { display: none; }
-  .screen { position: relative; width: 96px; height: 64px; border: 3px solid var(--dim); border-radius: 12px; }
+  .screen { position: relative; width: 96px; height: 60px; border: 3px solid var(--dim); border-radius: 12px; }
   .screen::after { content: ""; position: absolute; left: 28px; bottom: -13px; width: 34px; height: 3px; border-radius: 2px; background: var(--dim); }
-  .screen i { position: absolute; top: 24px; width: 10px; height: 10px; border-radius: 50%; background: var(--hit); opacity: .25; }
-  .screen i:nth-child(1) { left: 20px; } .screen i:nth-child(2) { left: 40px; } .screen i:nth-child(3) { left: 60px; }
+  .screen i { position: absolute; top: 23px; width: 8px; height: 8px; border-radius: 50%; background: var(--text); opacity: .25; }
+  .screen i:nth-child(1) { left: 21px; } .screen i:nth-child(2) { left: 41px; } .screen i:nth-child(3) { left: 61px; }
   .busy .screen i { animation: pulse 1.2s infinite; }
   .busy .screen i:nth-child(2) { animation-delay: .2s; } .busy .screen i:nth-child(3) { animation-delay: .4s; }
   @keyframes pulse { 30% { opacity: 1; } 60%, 100% { opacity: .25; } }
-  #progress { width: 220px; height: 6px; margin-top: 4px; border-radius: 3px; background: var(--key); overflow: hidden; visibility: hidden; }
-  #progress div { width: 0; height: 100%; border-radius: 3px; background: var(--hit); transition: width .2s; }
+  #progress { width: 220px; height: 5px; margin-top: 4px; border-radius: 3px; background: var(--raised); overflow: hidden; visibility: hidden; }
+  #progress div { width: 0; height: 100%; border-radius: 3px; background: var(--text); transition: width .2s; }
   .hint { margin: 0; color: var(--dim); font-size: 12px; text-align: center; }
   @media (hover: none) { .hint { display: none; } }
-  @media (prefers-reduced-motion: reduce) { #status.bad, #status.sent::before, details[open] .inside { animation: none; } button:active, button.hit { transform: none; } }
+  @media (prefers-reduced-motion: reduce) { #status.bad, details[open] .inside { animation: none; } button:active, button.hit { transform: none; } }
 </style>
 </head>
 <body>
@@ -109,24 +130,23 @@
     <button id="tvhome" aria-label="Open TV Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button>
   </div>
 
-  <div class="row">
+  <div class="row two">
     <button data-key="KEY_RETURN" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7 4 12l5 5"/><path d="M4 12h11a5 5 0 0 1 0 10h-2" transform="translate(0 -2)"/></svg><small>Back</small></button>
-    <button data-key="KEY_HOME" aria-label="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 11 8-7 8 7"/><path d="M6 10v9h12v-9"/></svg><small>Home</small></button>
     <button id="apps" aria-label="Apps"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg><small>Apps</small></button>
   </div>
-  <div class="row joined">
+  <div class="row" id="volume">
     <button data-key="KEY_VOLDOWN" data-repeat aria-label="Volume down"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9v6h3.5L13 19V5L8.5 9z"/><path d="M16.5 12h5"/></svg></button>
     <button data-key="KEY_MUTE" aria-label="Mute"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9v6h3.5L13 19V5L8.5 9z"/><path d="m17 9.5 5 5M22 9.5l-5 5"/></svg></button>
     <button data-key="KEY_VOLUP" data-repeat aria-label="Volume up"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9v6h3.5L13 19V5L8.5 9z"/><path d="M16.5 12h5M19 9.5v5"/></svg></button>
   </div>
-  <div class="row four">
+  <div class="row four" id="playback">
     <button data-key="KEY_REWIND" aria-label="Rewind"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m11 6-7 6 7 6zM20 6l-7 6 7 6z"/></svg></button>
     <button data-key="KEY_PLAY" aria-label="Play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button>
     <button data-key="KEY_PAUSE" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5v14M15.5 5v14"/></svg></button>
     <button data-key="KEY_FF" aria-label="Fast forward"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m13 6 7 6-7 6zM4 6l7 6-7 6z"/></svg></button>
   </div>
 
-  <div>
+  <div class="list">
     <details id="numbers">
       <summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 7 20M17 4l-2 16M4 9h16M4 15h16"/></svg>Number pad<svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
       <div class="inside"><div class="row" id="digits"></div></div>
@@ -137,7 +157,7 @@
     </details>
     <details id="more">
       <summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>More<svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
-      <div class="inside"><div class="row" style="margin-bottom:12px"><button data-key="KEY_MENU" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><small>Settings</small></button><button data-key="KEY_EXIT" aria-label="Exit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg><small>Exit</small></button><button id="find" aria-label="Find TV"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg><small>Find TV</small></button></div><form id="addr"><input id="host" aria-label="TV address" placeholder="TV address, like 192.168.1.50" inputmode="decimal" autocomplete="off"><button aria-label="Connect"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8"/></svg></button></form></div>
+      <div class="inside"><div class="row four" style="margin-bottom:12px"><button data-key="KEY_HOME" aria-label="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 11 8-7 8 7"/><path d="M6 10v9h12v-9"/></svg><small>Home</small></button><button data-key="KEY_MENU" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><small>Settings</small></button><button data-key="KEY_EXIT" aria-label="Exit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg><small>Exit</small></button><button id="find" aria-label="Find TV"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg><small>Find TV</small></button></div><form id="addr"><input id="host" aria-label="TV address" placeholder="TV address, like 192.168.1.50" inputmode="decimal" autocomplete="off"><button aria-label="Connect"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8"/></svg></button></form></div>
     </details>
   </div>
   <p class="hint">Keys: arrows, Enter, Backspace for back, H for home, + and − for volume, 0–9</p>
@@ -218,13 +238,15 @@ function missed() { say(standing[1] ? "The TV isn’t answering" : "Not connecte
 // Lights a button up for long enough to see, however quick the tap. Also a tick, on phones that
 // let a website do that (iPhones don't).
 function flash(button) {
+  clearTimeout(button.fade);
   button.classList.add("hit");
+  if (button.glass) button.glass.press(button, true);
   button.since = Date.now();
   if (navigator.vibrate) navigator.vibrate(8);
 }
 function unflash(button) {
   clearTimeout(button.fade);
-  button.fade = setTimeout(() => button.classList.remove("hit"), Math.max(0, 130 - (Date.now() - button.since)));
+  button.fade = setTimeout(() => { button.classList.remove("hit"); if (button.glass) button.glass.press(button, false); }, Math.max(0, 130 - (Date.now() - button.since)));
 }
 
 // The TV only offers an unsecured connection, which browsers refuse from an https page, and
@@ -434,6 +456,10 @@ function sent(button, ok) {
 }
 document.querySelectorAll("[data-key]").forEach(button => {
   const key = button.dataset.key;
+  button.addEventListener("click", e => { if (e.detail === 0) { flash(button); unflash(button); sent(button, press(key)); } }); // Tab + Enter
+  button.addEventListener("mousedown", e => e.preventDefault()); // keep keyboard focus on the page
+  button.addEventListener("contextmenu", e => e.preventDefault());
+  if (button.closest(".pad, #volume")) return; // these can be dragged, see below
   button.addEventListener("pointerdown", e => {
     if (e.button) return;
     release();
@@ -446,13 +472,252 @@ document.querySelectorAll("[data-key]").forEach(button => {
     if ("repeat" in button.dataset)
       holdTimer = setTimeout(() => { holdTimer = setInterval(() => press(key), 180); }, 450);
   });
-  button.addEventListener("mousedown", e => e.preventDefault()); // keep keyboard focus on the page
-  button.addEventListener("click", e => { if (e.detail === 0) { flash(button); unflash(button); sent(button, press(key)); } }); // Tab + Enter
   button.addEventListener("pointerleave", release);
-  button.addEventListener("contextmenu", e => e.preventDefault());
 });
 ["pointerup", "pointercancel", "blur", "pagehide"].forEach(type => window.addEventListener(type, release));
 document.addEventListener("visibilitychange", release);
+
+// ---- Glass ----
+// A control that keeps its shape. A drag makes all of it lean or stretch a little, on springs, and
+// a light inside goes where your finger is, or fills the button you press.
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
+const REST = { x: 0, y: 0, sx: 1, sy: 1, rx: 0, ry: 0, on: 0 };
+const FINE = { sx: .0004, sy: .0004, on: .004 }; // how close is close enough; .05 for the rest
+class Glass {
+  constructor(box) {
+    this.box = box;
+    this.still = true;
+    this.held = null;
+    this.to = { ...REST, lx: 0, ly: 0 };
+    this.now = { ...this.to };
+    this.speed = Object.fromEntries(Object.keys(this.to).map(k => [k, 0]));
+    box.classList.add("glass");
+    const light = document.createElement("div");
+    light.className = "light";
+    this.light = light.appendChild(document.createElement("i"));
+    box.prepend(light);
+    box.querySelectorAll(":scope > button").forEach(b => { if (b.id !== "tvhome") b.glass = this; });
+  }
+  press(button, on) {
+    this.pressed = on ? button : this.pressed === button ? null : this.pressed;
+    if (this.held) return;
+    if (on) this.lightOn(button);
+    else if (!this.pressed) this.to = { ...this.to, ...REST };
+    this.wake();
+  }
+  // Puts the light at x, y. One that was off starts there, rather than flying in.
+  shine(x, y) {
+    Object.assign(this.to, { lx: x, ly: y, on: 1 });
+    if (this.now.on < .06) { Object.assign(this.now, { lx: x, ly: y }); this.speed.lx = this.speed.ly = 0; }
+  }
+  lightOn(button) {
+    this.fit(button);
+    this.shine(button.offsetLeft + button.offsetWidth / 2, button.offsetTop + button.offsetHeight / 2);
+  }
+  // In a row, the light is the shape of a button, just inside the edge.
+  fit(button) {
+    const w = button.offsetWidth - 10, h = button.offsetHeight - 10;
+    this.light.style.cssText += `;width:${w}px;height:${h}px;margin:${-h / 2}px 0 0 ${-w / 2}px`;
+  }
+  grab() { this.held = this.box.getBoundingClientRect(); }
+  letGo() { this.held = null; this.to = { ...this.to, ...REST }; this.wake(); }
+  // Where a touch is, going by where the control was before it leaned.
+  point(e) { const r = this.held || this.box.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+  wake() {
+    if (!this.still) return;
+    this.still = false;
+    let last = performance.now();
+    const frame = now => {
+      const dt = Math.min(.034, Math.max(.001, (now - last) / 1000)) / 2;
+      last = now;
+      let still = true;
+      for (const k in this.to) {
+        const stiff = k === "on" ? 420 : k[0] === "l" ? 900 : 340, damp = 2 * Math.sqrt(stiff) * (k === "on" || k[0] === "l" ? 1 : .62);
+        for (let i = 0; i < 2; i++) {
+          this.speed[k] += ((this.to[k] - this.now[k]) * stiff - this.speed[k] * damp) * dt;
+          this.now[k] += this.speed[k] * dt;
+        }
+        const fine = FINE[k] || .05;
+        if (calm.matches || (Math.abs(this.to[k] - this.now[k]) < fine && Math.abs(this.speed[k]) < fine * 20)) { this.now[k] = this.to[k]; this.speed[k] = 0; } else still = false;
+      }
+      this.draw();
+      if (still) this.still = true; else requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+  }
+  draw() {
+    const n = this.now;
+    this.box.style.transform = `perspective(900px) translate(${n.x.toFixed(2)}px,${n.y.toFixed(2)}px) rotateX(${n.rx.toFixed(2)}deg) rotateY(${n.ry.toFixed(2)}deg) scale(${n.sx.toFixed(4)},${n.sy.toFixed(4)})`;
+    this.light.style.transform = `translate(${n.lx.toFixed(1)}px,${n.ly.toFixed(1)}px)`;
+    this.light.style.opacity = Math.max(0, Math.min(1, n.on)).toFixed(3);
+  }
+}
+// Follows, but less and less, never past `most`.
+const stretch = (v, most) => most * Math.tanh(v / most);
+
+const padBox = document.querySelector(".pad"), pad = new Glass(padBox), volume = new Glass($("volume"));
+new Glass($("playback"));
+// Leans the pad towards a point on it, as if pressed there.
+function lean(x, y, most) {
+  const c = padBox.offsetWidth / 2;
+  Object.assign(pad.to, { ry: (x - c) / c * most, rx: (c - y) / c * most });
+}
+pad.fit = () => {};
+pad.lightOn = button => {
+  const x = button.offsetLeft + button.offsetWidth / 2, y = button.offsetTop + button.offsetHeight / 2;
+  if (button.classList.contains("ok")) Object.assign(pad.to, { sx: .985, sy: .985 });
+  else { pad.shine(x, y); lean(x, y, 9); }
+};
+
+// ---- Dragging ----
+// Sends steps one at a time with a gap the TV can keep up with.
+function stepper(gap, send) {
+  let timer = 0, waiting = [];
+  const next = () => {
+    if (!waiting.length) { timer = 0; return; }
+    send(waiting.shift());
+    timer = setTimeout(next, gap);
+  };
+  return { add(step, most) { if (waiting.length < most) waiting.push(step); if (!timer) next(); }, clear() { waiting = []; }, get size() { return waiting.length; } };
+}
+// Taps go out when you let go, since until then it might be a drag. moved(e) says whether this
+// has become one; holding still starts `held`.
+let drag = null;
+function draggable(glass, o) {
+  glass.box.addEventListener("pointerdown", e => {
+    const button = e.target.closest("button");
+    if (e.button || drag || (button && button.id === "tvhome") || !o.takes(glass.point(e), button)) return;
+    release();
+    drag = { id: e.pointerId, glass, o, button, from: glass.point(e), going: false, holding: false };
+    glass.held = null;
+    if (button) flash(button);
+    glass.held = glass.box.getBoundingClientRect();
+    drag.timer = setTimeout(() => { if (button) { drag.holding = true; o.held(drag); } }, 450);
+  });
+}
+window.addEventListener("pointermove", e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  const at = drag.glass.point(e), dx = at.x - drag.from.x, dy = at.y - drag.from.y;
+  if (!drag.going) {
+    if (Math.hypot(dx, dy) < 11 || (drag.holding && !drag.o.dragsAfterHold)) return;
+    clearTimeout(drag.timer);
+    clearInterval(drag.repeat);
+    if (drag.button) unflash(drag.button);
+    if (!ready) { missed(); drag.glass.letGo(); drag = null; return; }
+    drag.going = true;
+    drag.o.start(drag, at, dx, dy);
+  }
+  drag.o.move(drag, at, dx, dy);
+  drag.glass.wake();
+});
+function dropped(tapped) {
+  if (!drag) return;
+  const d = drag;
+  drag = null;
+  clearTimeout(d.timer);
+  clearInterval(d.repeat);
+  letGo();
+  if (d.going) d.o.end(d);
+  d.glass.held = null;
+  if (d.button) unflash(d.button);
+  if (d.going || !d.button) d.glass.letGo();
+  else if (tapped && d.button && !d.holding) sent(d.button, press(d.button.dataset.key));
+}
+window.addEventListener("pointerup", e => { if (drag && e.pointerId === drag.id) dropped(true); });
+window.addEventListener("pointercancel", e => { if (drag && e.pointerId === drag.id) dropped(false); });
+["blur", "pagehide"].forEach(type => window.addEventListener(type, () => dropped(false)));
+document.addEventListener("visibilitychange", () => { dropped(false); });
+const repeats = d => { // held still on an arrow or a volume button
+  sent(d.button, press(d.button.dataset.key));
+  d.repeat = setInterval(() => press(d.button.dataset.key), 180);
+};
+
+// Volume: slide up or right for louder, down or left for quieter. The light
+// goes with your finger, and the bar gives a little.
+const louder = stepper(95, way => {
+  if (!press(way > 0 ? "KEY_VOLUP" : "KEY_VOLDOWN")) { missed(); return; }
+  if (!drag) return;
+  drag.done += way;
+  volume.speed.sx += .22; // a small beat for each step
+  volume.wake();
+  if (navigator.vibrate) navigator.vibrate(6);
+  say(drag.done ? `Volume ${drag.done > 0 ? "+" : "−"}${Math.abs(drag.done)}` : "Volume as it was", false, 1500);
+});
+draggable(volume, {
+  takes: (at, button) => !!button,
+  dragsAfterHold: true,
+  held: d => { if (d.button.dataset.key !== "KEY_MUTE") repeats(d); else { d.holding = false; } },
+  start(d, at, dx, dy) { d.tall = Math.abs(dy) >= Math.abs(dx); d.done = d.asked = 0; volume.fit(d.button); },
+  move(d, at, dx, dy) {
+    const way = Math.trunc((d.tall ? -dy : dx) / 17);
+    // Turning back first cancels what hasn't been sent.
+    if (way !== d.asked) { louder.clear(); d.asked = way; for (let i = d.done, n = 0; i !== way && n < 24; i += Math.sign(way - i), n++) louder.add(Math.sign(way - i), 24); }
+    const half = d.button.offsetWidth / 2, over = d.tall ? 0 : Math.max(0, at.x - volume.box.offsetWidth + half) - Math.max(0, half - at.x);
+    // Up and down, the light sits on the plus or the minus. Sideways, it goes with your finger.
+    const x = d.tall ? (dy <= 0 ? volume.box.offsetWidth - half : half) : at.x;
+    volume.shine(Math.max(half, Math.min(volume.box.offsetWidth - half, x)), 32);
+    Object.assign(volume.to, { x: stretch(over * .25, 9), y: stretch(dy * .16, 11), sx: 1 + Math.abs(stretch(over, 90)) / 90 * .025 - Math.abs(stretch(dy, 120)) / 120 * .02, sy: 1 + Math.abs(stretch(dy, 120)) / 120 * .1 });
+  },
+  end() { louder.clear(); },
+});
+
+// The pad: drag from the middle, or straight across, and it's a touchpad. Drag around the ring and
+// it's a wheel: turning goes on in the direction you first moved, turning back goes the other way.
+const OTHER = { up: "down", down: "up", left: "right", right: "left" };
+const mover = stepper(110, side => {
+  if (!press("KEY_" + side.toUpperCase())) { missed(); return; }
+  pad.speed.sx -= .16;
+  pad.speed.sy -= .16; // a small beat for each step
+  pad.wake();
+  if (navigator.vibrate) navigator.vibrate(6);
+});
+const turn = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
+draggable(pad, {
+  takes: at => Math.hypot(at.x - padBox.offsetWidth / 2, at.y - padBox.offsetHeight / 2) <= padBox.offsetWidth / 2,
+  held: d => { if (d.button.dataset.key === "KEY_ENTER") sent(d.button, hold("KEY_ENTER")); else repeats(d); },
+  dragsAfterHold: false,
+  start(d, at, dx, dy) {
+    const c = padBox.offsetWidth / 2, x = d.from.x - c, y = d.from.y - c, far = Math.hypot(x, y);
+    d.first = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "right" : "left") : dy > 0 ? "down" : "up";
+    // Around the ring, or across it? By how much of the movement goes along the ring.
+    d.wheel = far > 56 && Math.abs(x * dy - y * dx) / far > Math.hypot(dx, dy) * .62;
+    d.angle = Math.atan2(y, x);
+    d.turned = 0;
+    d.count = 0;
+    d.sense = Math.sign(x * dy - y * dx) || 1;
+    d.anchor = { ...d.from };
+    Object.assign(pad.to, REST);
+  },
+  move(d, at, dx, dy) {
+    const c = padBox.offsetWidth / 2, ring = c - 41;
+    let finger;
+    if (d.wheel) {
+      const angle = Math.atan2(at.y - c, at.x - c);
+      d.turned += turn(angle, d.angle);
+      d.angle = angle;
+      const count = Math.trunc(d.turned * d.sense / (Math.PI / 7));
+      while (d.count !== count) {
+        const way = Math.sign(count - d.count);
+        d.count += way;
+        mover.add(way > 0 ? d.first : OTHER[d.first], 3);
+      }
+      finger = { x: c + Math.cos(angle) * ring, y: c + Math.sin(angle) * ring };
+    } else {
+      const mx = at.x - d.anchor.x, my = at.y - d.anchor.y;
+      if (Math.max(Math.abs(mx), Math.abs(my)) >= 42) {
+        const across = Math.abs(mx) > Math.abs(my);
+        mover.add(across ? (mx > 0 ? "right" : "left") : my > 0 ? "down" : "up", 3);
+        d.anchor = { ...at };
+      }
+      const fx = at.x - c, fy = at.y - c, far = Math.hypot(fx, fy) || 1, s = stretch(far, c) / far;
+      finger = { x: c + fx * s, y: c + fy * s };
+    }
+    pad.shine(finger.x, finger.y);
+    lean(finger.x, finger.y, 11);
+    Object.assign(pad.to, { x: stretch((at.x - c) * .05, 7), y: stretch((at.y - c) * .05, 7) });
+  },
+  end() {},
+});
 
 const KEYS = { ArrowUp: "KEY_UP", ArrowDown: "KEY_DOWN", ArrowLeft: "KEY_LEFT", ArrowRight: "KEY_RIGHT",
   Enter: "KEY_ENTER", Backspace: "KEY_RETURN", Escape: "KEY_EXIT", h: "KEY_HOME", H: "KEY_HOME",
@@ -471,14 +736,8 @@ window.addEventListener("keydown", e => {
 
 window.addEventListener("keyup", e => { if (e.key === "Enter") letGo(); });
 
-// Sections stay the way you left them.
-document.querySelectorAll("details").forEach(d => {
-  try { d.open = localStorage.getItem("open-" + d.id) === "1"; } catch {}
-  d.addEventListener("toggle", () => {
-    try { localStorage.setItem("open-" + d.id, d.open ? "1" : "0"); } catch {}
-  });
-  d.querySelector("summary").addEventListener("mousedown", e => e.preventDefault());
-});
+// Sections start closed every time.
+document.querySelectorAll("summary").forEach(s => s.addEventListener("mousedown", e => e.preventDefault()));
 
 $("typer").addEventListener("submit", e => {
   e.preventDefault();
