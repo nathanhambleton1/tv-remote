@@ -16,7 +16,12 @@
   body { margin: 0; min-height: 100vh; display: grid; place-items: start center; padding: calc(14px + env(safe-area-inset-top)) 20px calc(28px + env(safe-area-inset-bottom)); background: var(--bg); color: var(--text); font: 17px/1.3 -apple-system, "SF Pro Text", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
   main { width: 100%; max-width: 340px; display: grid; gap: 14px; }
   header { display: grid; grid-template-columns: 50px 1fr 50px; align-items: center; }
-  #status { margin: 0; padding: 0 8px; display: flex; align-items: center; justify-content: center; gap: 7px; color: var(--dim); font-size: 15px; font-weight: 500; text-align: center; transition: color .2s; }
+  #tv { min-height: 50px; min-width: 0; gap: 1px; padding: 0 8px; border-radius: 25px; background: none; }
+  #tv:active { background: var(--fill); }
+  #tvName { display: flex; align-items: center; justify-content: center; gap: 4px; max-width: 100%; font-weight: 600; }
+  #tvName b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: inherit; }
+  #tvName svg { flex: none; width: 15px; height: 15px; stroke-width: 2.8; color: var(--dim); }
+  #status { display: flex; align-items: center; justify-content: center; gap: 7px; color: var(--dim); font-size: 13px; font-weight: 500; text-align: center; transition: color .2s; }
   #status::before { content: ""; flex: none; width: 7px; height: 7px; border-radius: 50%; background: #ff9f0a; transition: background .2s; }
   #status.on::before { background: var(--green); }
   /* A moment's word on what you just pressed. */
@@ -95,8 +100,28 @@
   #loader h1 { margin: 6px 0 0; font-size: 22px; font-weight: 600; }
   #loader p { margin: 0; max-width: 290px; color: var(--dim); font-size: 15px; }
   #loader button { width: 260px; min-height: 50px; border-radius: 25px; font-weight: 500; }
-  #found, #choices { display: grid; gap: 10px; }
-  #found:empty, #choices[hidden] { display: none; }
+  #choices { display: grid; gap: 10px; }
+  #choices[hidden] { display: none; }
+  /* Your TVs: a sheet from the bottom. */
+  #picker { width: 100%; max-width: 400px; max-height: 85vh; margin: auto auto 0; padding: 20px 20px calc(24px + env(safe-area-inset-bottom)); border: 0; border-radius: 28px 28px 0 0; background: var(--fill); color: inherit; overflow-y: auto; }
+  #picker[open] { display: grid; gap: 14px; animation: rise .28s cubic-bezier(.2,.9,.3,1); }
+  #picker::backdrop { background: rgba(0,0,0,.6); }
+  @keyframes rise { from { transform: translateY(60px); opacity: 0; } }
+  #picker h2 { margin: 0; font-size: 20px; font-weight: 600; text-align: center; }
+  #picker button { min-height: 50px; border-radius: 18px; background: var(--raised); font-weight: 500; }
+  #picker button:active { background: #636366; }
+  #picker button:disabled { color: var(--dim); }
+  #tvs { display: grid; gap: 8px; }
+  #tvs:empty { display: none; }
+  #tvs div { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+  #tvs .pick { grid-template-columns: 1fr 22px; align-content: center; justify-items: start; gap: 0 10px; min-width: 0; padding: 9px 16px; text-align: left; }
+  #tvs .pick span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #tvs .pick small { grid-column: 1; }
+  #tvs .pick svg { grid-area: 1 / 2 / 3 / 3; width: 22px; height: 22px; color: var(--blue); stroke-width: 2.6; }
+  #tvs .forget { width: 50px; color: var(--dim); }
+  #tvs .forget svg { width: 18px; height: 18px; }
+  #pickText { margin: 0; color: var(--dim); font-size: 13px; text-align: center; }
+  #pickText:empty { display: none; }
   .screen { position: relative; width: 96px; height: 60px; border: 3px solid var(--dim); border-radius: 12px; }
   .screen::after { content: ""; position: absolute; left: 28px; bottom: -13px; width: 34px; height: 3px; border-radius: 2px; background: var(--dim); }
   .screen i { position: absolute; top: 23px; width: 8px; height: 8px; border-radius: 50%; background: var(--text); opacity: .25; }
@@ -108,14 +133,14 @@
   #progress div { width: 0; height: 100%; border-radius: 3px; background: var(--text); transition: width .2s; }
   .hint { margin: 0; color: var(--dim); font-size: 12px; text-align: center; }
   @media (hover: none) { .hint { display: none; } }
-  @media (prefers-reduced-motion: reduce) { #status.bad, details[open] .inside { animation: none; } button:active, button.hit { transform: none; } }
+  @media (prefers-reduced-motion: reduce) { #status.bad, details[open] .inside, #picker[open] { animation: none; } button:active, button.hit { transform: none; } }
 </style>
 </head>
 <body>
 <main>
   <header>
     <button data-key="KEY_POWER" class="round power" aria-label="Power"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v9"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/></svg></button>
-    <p id="status">Connecting…</p>
+    <button id="tv" aria-haspopup="dialog"><span id="tvName"><b>Your TV</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span><span id="status">Connecting…</span></button>
     <button data-key="KEY_SOURCE" class="round" aria-label="Source"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 4h5a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-5"/><path d="M3 12h11"/><path d="m10 8 4 4-4 4"/></svg></button>
   </header>
 
@@ -166,12 +191,20 @@
   <h1 id="loadTitle">Connecting to your TV</h1>
   <p id="loadText"></p>
   <div id="progress"><div></div></div>
-  <div id="found"></div>
   <div id="choices" hidden>
     <button id="again">Search again</button>
     <button id="enter">Enter the address myself</button>
   </div>
 </div>
+
+<dialog id="picker" aria-labelledby="pickTitle">
+  <h2 id="pickTitle">Your TVs</h2>
+  <div id="tvs"></div>
+  <p id="pickText" role="status"></p>
+  <button id="scan">Find more TVs</button>
+  <button id="byHand">Enter an address</button>
+  <button id="done">Done</button>
+</dialog>
 
 <script>
 const $ = id => document.getElementById(id);
@@ -189,16 +222,30 @@ const inLink = /^#[\w.-]+$/.test(location.hash) ? location.hash.slice(1) : "";
 if (inLink && inLink !== saved.get("tvLink")) {
   host = inLink;
   saved.set("tvLink", inLink);
+  saved.set("tvId", ""); // may be another TV
 }
+// The TVs used before: { id, host, name }. tvId and tvHost are the chosen one, which the page
+// goes straight to every time until you choose another.
+let tvs = [];
+try { tvs = JSON.parse(saved.get("tvs") || "[]").filter(tv => tv && tv.id && tv.host); } catch {}
+const chosen = () => tvs.find(tv => tv.id === saved.get("tvId"));
+const label = () => (chosen() || { name: "Your TV" }).name;
+function remember(tv) {
+  const old = tvs.find(t => t.id === tv.id);
+  if (old) Object.assign(old, tv); else tvs.push(tv);
+  saved.set("tvs", JSON.stringify(tvs));
+  named();
+}
+function named() { $("tvName").firstElementChild.textContent = label(); }
 $("host").value = host;
 
 $("digits").innerHTML = [1, 2, 3, 4, 5, 6, 7, 8, 9, "", 0, ""]
   .map(n => n === "" ? "<span></span>" : `<button data-key="KEY_${n}">${n}</button>`).join("");
 
-let socket, ready = false, retry, misses = 0, searching = 0;
-// The loading screen, over the remote until the TV answers. o: progress (0-100), choices
-// (offer other ways on), still (nothing is happening). Closing it by hand keeps it away.
-let closed = false, loaderTimer;
+let socket, ready = false, retry, misses = 0, searching = 0, following = false;
+// The full screen shown only while no TV has been chosen yet, or the browser blocks this.
+// o: progress (0-100), choices (offer other ways on), still (nothing is happening).
+let loaderTimer;
 function loader(title, text = "", o = {}) {
   $("loadTitle").textContent = title;
   $("loadText").textContent = text;
@@ -206,7 +253,7 @@ function loader(title, text = "", o = {}) {
   $("choices").hidden = !o.choices;
   $("progress").style.visibility = o.progress === undefined ? "hidden" : "visible";
   $("progress").firstElementChild.style.width = `${o.progress || 0}%`;
-  if (closed || !$("loader").hidden || loaderTimer) return;
+  if (!$("loader").hidden || loaderTimer) return;
   // A quick reconnect shouldn't flash a screen.
   loaderTimer = setTimeout(() => { loaderTimer = 0; $("loader").hidden = false; }, o.choices ? 0 : 350);
 }
@@ -261,34 +308,38 @@ function blocked() {
   return "";
 }
 
-function connect() {
+function disconnect() {
   clearTimeout(retry);
-  searching++; // a search still running is no longer wanted
   ready = false;
-  if (socket) { socket.onclose = socket.onmessage = null; socket.close(); }
+  if (socket) { socket.onopen = socket.onclose = socket.onmessage = null; socket.close(); socket = null; }
+}
+// Goes straight to the chosen TV. If it doesn't answer, the remote stays up and this keeps
+// trying, with the status line saying so.
+function connect() {
+  disconnect();
   const why = blocked();
   if (why) { stuck(why); return; }
   if (!host) { search(); return; }
-  show(`Connecting to ${host}…`);
-  if (!misses) loader("Connecting to your TV");
-  let ws;
+  hideLoader();
+  if (!misses) show("Connecting…");
+  let ws, asked = false;
   try {
     ws = socket = new WebSocket(`ws://${host}:8001/api/v2/channels/samsung.remote.control?name=${btoa("TV Home Remote")}`);
-  } catch { hideLoader(); show("That address doesn’t look right"); $("more").open = true; return; }
+  } catch { show("That address doesn’t look right"); $("more").open = true; return; }
   // A TV that is off never answers, so give up and try again.
   let giveUp = setTimeout(lost, 3000);
   // Reached, so it's on: leave time to choose Allow, which newer TVs ask.
   ws.onopen = () => { clearTimeout(giveUp); giveUp = setTimeout(lost, 30000); };
   function lost() {
-    if (ws !== socket) return;
     clearTimeout(giveUp);
-    ready = false;
-    ws.onclose = null; ws.close();
-    clearTimeout(retry);
-    // Off, or the router gave it a new address: look for it now and then.
-    if (++misses === 1 || misses % 12 === 0) { search(); return; }
-    show("TV not answering, retrying…");
-    retry = setTimeout(connect, 2000);
+    if (ws !== socket) return;
+    const was = ready;
+    disconnect();
+    misses++;
+    show(asked ? "Choose Allow on the TV" : was ? "Reconnecting…" : misses === 1 ? "Connecting…" : "Not answering. Is it on?");
+    // Off, or the router gave it a new address: look for it now and then, meanwhile still trying.
+    if (misses % 15 === 2) follow();
+    retry = setTimeout(connect, was ? 300 : 2000);
   }
   ws.onclose = lost;
   ws.onmessage = e => {
@@ -299,14 +350,27 @@ function connect() {
       ready = true;
       misses = 0;
       show("Connected", true);
-      closed = false;
-      hideLoader();
       saved.set("tvHost", host);
       $("host").value = host;
-      identify(host, 4000).then(tv => { if (tv && ws === socket) saved.set("tvId", tv.id); });
+      identify(host, 4000).then(tv => {
+        if (!tv || ws !== socket) return;
+        const id = saved.get("tvId");
+        if (id && tv.id !== id) { moved(); return; }
+        saved.set("tvId", tv.id);
+        remember(tv);
+      });
     }
-    if (event === "ms.channel.unauthorized") { show("Choose Allow on the TV"); loader("Choose Allow on the TV"); }
+    if (event === "ms.channel.unauthorized") { asked = true; show("Choose Allow on the TV"); }
   };
+}
+// Another TV has the chosen one's old address. Don't control that one; look for yours.
+async function moved() {
+  disconnect();
+  show("Looking for it…");
+  if (await follow() || ready || socket) return;
+  show("Not answering. Is it on?");
+  clearTimeout(retry);
+  retry = setTimeout(moved, 15000);
 }
 
 // Every Samsung TV says what it is at this address, without asking anyone to allow it.
@@ -314,76 +378,157 @@ async function identify(address, ms) {
   const stop = new AbortController(), timer = setTimeout(() => stop.abort(), ms);
   try {
     const { device } = await (await fetch(`http://${address}:8001/api/v2/`, { signal: stop.signal })).json();
-    return device && device.id ? { host: address, id: device.id, name: device.modelName || device.name || "Samsung TV" } : null;
+    return device && device.id ? { host: address, id: device.id, name: (device.name || "").replace(/^\[TV\]\s*/, "").trim() || device.modelName || "Samsung TV" } : null;
   } catch { return null; } finally { clearTimeout(timer); }
 }
 
 const OFF = "Check that it’s turned on, and that this device is on the same Wi-Fi.";
 function stuck(why) { show(why); loader(why, "", { still: true }); }
 
-// Tries every address on the network. Stops at the TV used before; otherwise uses the only
-// one there is, or asks which. `any` (the Find button) lists them all.
-async function search(any = false) {
-  const why = blocked();
-  if (why) { stuck(why); return; }
-  const mine = ++searching, id = saved.get("tvId"), found = [];
-  clearTimeout(retry);
-  ready = false;
-  if (socket) { socket.onclose = socket.onmessage = null; socket.close(); socket = null; }
-  $("found").innerHTML = "";
-  // The last network first. Without one, the ranges home routers usually use.
-  const last = /^(\d+\.\d+\.\d+)\.(\d+)$/.exec(host);
-  const networks = last ? [last[1]] : ["192.168.1", "192.168.0", "10.0.0", "192.168.50", "192.168.86", "192.168.4"];
+// Asks every address on these networks who it is, those closest to the last one first. Stops
+// after the first network that has any TV, or as soon as enough(tv) says so.
+async function scan(networks, wanted, o = {}) {
+  const last = Number((/\.(\d+)$/.exec(host) || [])[1]) || 100, found = [];
+  let done = 0, stop = false;
   for (const network of networks) {
-    const near = last ? Number(last[2]) : 100; // addresses close to the last one are likeliest
-    const list = Array.from({ length: 254 }, (_, i) => i + 1).sort((a, b) => Math.abs(a - near) - Math.abs(b - near));
-    let done = 0, match = null;
-    await Promise.all(Array.from({ length: 64 }, async () => {
-      while (list.length && !match && mine === searching) {
+    const list = Array.from({ length: 254 }, (_, i) => i + 1).sort((a, b) => Math.abs(a - last) - Math.abs(b - last));
+    await Promise.all(Array.from({ length: o.lanes || 64 }, async () => {
+      while (list.length && !stop && wanted()) {
         const tv = await identify(`${network}.${list.shift()}`, 2000);
-        if (mine !== searching) return;
-        if (tv) found.push(tv);
-        if (tv && !any && tv.id === id) match = tv;
-        const percent = Math.round(++done / 2.54);
-        show(`Looking for your TV… ${percent}%`);
-        if (!match) loader("Looking for your TV", "Checking your Wi-Fi. This takes a few seconds.", { progress: percent });
+        if (!wanted()) return;
+        if (tv) { found.push(tv); if (o.found) o.found(tv); if (o.enough && o.enough(tv)) stop = true; }
+        if (o.progress) o.progress(Math.round(++done / networks.length / 2.54));
       }
     }));
-    if (mine !== searching) return;
-    if (match) { use(match); return; }
-    if (found.length) break;
+    if (!wanted() || found.length) break;
   }
-  if (found.length === 1 && (any || !id)) { use(found[0]); return; }
-  if (found.length) { // several, or not the one used before
-    const title = id && !any ? "Your TV isn’t answering" : "Which TV?";
-    show(title);
-    loader(title, id && !any ? "It may be off. Use another one?" : "", { choices: true, still: true });
-    found.forEach(tv => {
-      const button = document.createElement("button");
-      button.textContent = `${tv.name} · ${tv.host}`;
-      button.addEventListener("click", () => use(tv));
-      $("found").append(button);
-    });
-    if (id && !any) retry = setTimeout(connect, 15000); // yours may just be off
-    return;
-  }
-  if (!host) {
+  return found;
+}
+// The last network first, then the ranges home routers usually use.
+function networks() {
+  const last = /^(\d+\.\d+\.\d+)\.\d+$/.exec(host);
+  return [...new Set([...(last ? [last[1]] : []), "192.168.1", "192.168.0", "10.0.0", "192.168.50", "192.168.86", "192.168.4"])];
+}
+
+// Quietly finds the chosen TV at a new address. True if it did.
+async function follow() {
+  const id = saved.get("tvId"), at = networks()[0];
+  if (!id || following) return false;
+  following = true;
+  const [tv] = (await scan([at], () => id === saved.get("tvId") && !ready, { lanes: 32, enough: tv => tv.id === id })
+    .finally(() => { following = false; })).filter(tv => tv.id === id);
+  if (!tv || id !== saved.get("tvId") || ready) return false;
+  if (tv.host === host && socket) return true; // it's back, and already being tried
+  use(tv);
+  return true;
+}
+
+// With no TV chosen yet: uses the only one there is, or asks which.
+async function search() {
+  const why = blocked();
+  if (why) { stuck(why); return; }
+  const mine = ++searching;
+  disconnect();
+  show("Looking for your TV…");
+  const found = await scan(networks(), () => mine === searching, { progress: percent =>
+    loader("Looking for your TV", "Only needed the first time. It’s remembered after this.", { progress: percent }) });
+  if (mine !== searching) return;
+  if (found.length === 1) { use(found[0]); return; }
+  if (!found.length) {
     show("No TV found");
     loader("No TV found", OFF, { choices: true, still: true });
     return;
   }
-  show("TV not found");
-  loader("Can’t find your TV", OFF + " Still trying…", { choices: true });
-  misses = 2;
-  retry = setTimeout(connect, 4000);
+  found.forEach(remember);
+  hideLoader();
+  show("Choose a TV");
+  openPicker();
 }
 function use(tv) {
-  $("found").innerHTML = "";
+  searching++; // a search still running is no longer wanted
   host = tv.host;
   saved.set("tvId", tv.id);
+  saved.set("tvHost", host);
+  $("host").value = host;
+  remember(tv);
   misses = 0;
   connect();
 }
+
+// ---- Your TVs ----
+const CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 13 4 4L19 7"/></svg>';
+const CROSS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+function listTvs() {
+  $("tvs").textContent = "";
+  tvs.forEach(tv => {
+    const row = document.createElement("div"), pick = document.createElement("button"), forget = document.createElement("button");
+    const name = document.createElement("span"), where = document.createElement("small");
+    const on = tv.id === saved.get("tvId");
+    name.textContent = tv.name;
+    where.textContent = tv.host;
+    pick.className = "pick";
+    pick.append(name, where);
+    if (on) { pick.insertAdjacentHTML("beforeend", CHECK); pick.setAttribute("aria-current", "true"); }
+    pick.addEventListener("click", () => { $("picker").close(); if (!on || !ready) use(tv); });
+    forget.className = "forget";
+    forget.innerHTML = CROSS;
+    forget.setAttribute("aria-label", `Forget ${tv.name}`);
+    forget.addEventListener("click", () => {
+      tvs = tvs.filter(t => t.id !== tv.id);
+      saved.set("tvs", JSON.stringify(tvs));
+      if (on) { disconnect(); saved.set("tvId", ""); saved.set("tvHost", ""); host = ""; show("Choose a TV"); }
+      named();
+      listTvs();
+    });
+    row.append(pick, forget);
+    $("tvs").append(row);
+  });
+  $("pickTitle").textContent = tvs.length ? "Your TVs" : "No TVs yet";
+}
+function openPicker() {
+  if (blocked()) return;
+  release();
+  $("pickText").textContent = "";
+  listTvs();
+  if (!$("picker").open) $("picker").showModal();
+}
+// Lists every TV on the network, without leaving the one in use.
+async function findMore() {
+  const mine = ++searching, before = tvs.length;
+  $("scan").disabled = true;
+  $("pickText").textContent = "Looking… This can take a few seconds.";
+  await scan(networks(), () => mine === searching && $("picker").open, {
+    found: tv => { remember(tv); listTvs(); },
+  });
+  $("scan").disabled = false;
+  if (mine === searching && $("picker").open) $("pickText").textContent = tvs.length > before ? "" : "No other TVs found. A TV has to be on to show up.";
+}
+function byHand() {
+  searching++;
+  if ($("picker").open) $("picker").close();
+  hideLoader();
+  if (!host) show("Enter the TV’s address");
+  $("more").open = true;
+  $("host").focus();
+}
+$("tv").addEventListener("click", openPicker);
+$("scan").addEventListener("click", findMore);
+$("byHand").addEventListener("click", byHand);
+$("done").addEventListener("click", () => $("picker").close());
+$("picker").addEventListener("click", e => { if (e.target === $("picker")) $("picker").close(); });
+
+// Back from another app or a locked phone: the connection has often died without a word.
+async function wake() {
+  if (document.hidden || !host || blocked()) return;
+  const was = socket;
+  if (ready && was && was.readyState === WebSocket.OPEN && await identify(host, 2500)) return;
+  if (was !== socket || $("picker").open) return;
+  misses = 0;
+  connect();
+}
+document.addEventListener("visibilitychange", wake);
+window.addEventListener("online", wake);
+window.addEventListener("pageshow", e => { if (e.persisted) wake(); });
 
 function command(params, method = "ms.remote.control") {
   if (!ready || socket.readyState !== WebSocket.OPEN) return false;
@@ -721,7 +866,7 @@ const KEYS = { ArrowUp: "KEY_UP", ArrowDown: "KEY_DOWN", ArrowLeft: "KEY_LEFT", 
   Enter: "KEY_ENTER", Backspace: "KEY_RETURN", Escape: "KEY_EXIT", h: "KEY_HOME", H: "KEY_HOME",
   "+": "KEY_VOLUP", "=": "KEY_VOLUP", "-": "KEY_VOLDOWN" };
 window.addEventListener("keydown", e => {
-  if (e.metaKey || e.ctrlKey || e.altKey || !ready || e.target.matches("input")) return;
+  if (e.metaKey || e.ctrlKey || e.altKey || !ready || $("picker").open || e.target.matches("input")) return;
   if (e.key === "Enter" && e.target !== document.body) return; // on a button reached with Tab
   const key = /^[0-9]$/.test(e.key) ? `KEY_${e.key}` : KEYS[e.key];
   if (!key) return;
@@ -745,22 +890,20 @@ $("typer").addEventListener("submit", e => {
   $("text").value = "";
   say("Text sent");
 });
-$("find").addEventListener("click", () => { closed = false; search(true); });
-$("again").addEventListener("click", () => search(true));
-$("enter").addEventListener("click", () => {
-  closed = true;
-  hideLoader();
-  $("more").open = true;
-  $("host").focus();
-});
+$("find").addEventListener("click", () => { openPicker(); findMore(); });
+$("again").addEventListener("click", search);
+$("enter").addEventListener("click", byHand);
 $("addr").addEventListener("submit", e => {
   e.preventDefault();
+  searching++;
   host = $("host").value.trim();
   saved.set("tvHost", host);
   saved.set("tvId", ""); // may be another TV
+  named();
   misses = 0;
   connect();
 });
+named();
 connect();
 </script>
 </body>
